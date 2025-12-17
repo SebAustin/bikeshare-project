@@ -2,9 +2,36 @@ import time
 import pandas as pd
 import numpy as np
 
+# Constants for data files and valid filter options
 CITY_DATA = { 'chicago': 'chicago.csv',
               'new york city': 'new_york_city.csv',
               'washington': 'washington.csv' }
+
+VALID_CITIES = ['chicago', 'new york city', 'washington']
+VALID_MONTHS = ['all', 'january', 'february', 'march', 'april', 'may', 'june']
+VALID_DAYS = ['all', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June']
+
+
+def get_user_input(prompt, valid_options, error_message):
+    """
+    Helper function to get and validate user input.
+    
+    Args:
+        prompt (str): The prompt message to display to the user
+        valid_options (list): List of valid input options
+        error_message (str): Error message to display for invalid input
+        
+    Returns:
+        str: Valid user input (lowercase and stripped)
+    """
+    while True:
+        user_input = input(prompt).strip().lower()
+        if user_input in valid_options:
+            return user_input
+        else:
+            print(error_message)
+
 
 def get_filters():
     """
@@ -17,32 +44,26 @@ def get_filters():
     """
     print('Hello! Let\'s explore some US bikeshare data!')
     
-    # Get user input for city (chicago, new york city, washington)
-    cities = ['chicago', 'new york city', 'washington']
-    while True:
-        city = input('\nWhich city would you like to explore? (Chicago, New York City, Washington)\n').strip().lower()
-        if city in cities:
-            break
-        else:
-            print('Invalid input. Please enter one of: Chicago, New York City, or Washington.')
+    # Get user input for city using helper function
+    city = get_user_input(
+        '\nWhich city would you like to explore? (Chicago, New York City, Washington)\n',
+        VALID_CITIES,
+        'Invalid input. Please enter one of: Chicago, New York City, or Washington.'
+    )
     
-    # Get user input for month (all, january, february, ... , june)
-    months = ['all', 'january', 'february', 'march', 'april', 'may', 'june']
-    while True:
-        month = input('\nWhich month would you like to filter by? (all, January, February, March, April, May, June)\n').strip().lower()
-        if month in months:
-            break
-        else:
-            print('Invalid input. Please enter one of: all, January, February, March, April, May, or June.')
+    # Get user input for month using helper function
+    month = get_user_input(
+        '\nWhich month would you like to filter by? (all, January, February, March, April, May, June)\n',
+        VALID_MONTHS,
+        'Invalid input. Please enter one of: all, January, February, March, April, May, or June.'
+    )
     
-    # Get user input for day of week (all, monday, tuesday, ... sunday)
-    days = ['all', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
-    while True:
-        day = input('\nWhich day of the week would you like to filter by? (all, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday)\n').strip().lower()
-        if day in days:
-            break
-        else:
-            print('Invalid input. Please enter one of: all, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, or Sunday.')
+    # Get user input for day of week using helper function
+    day = get_user_input(
+        '\nWhich day of the week would you like to filter by? (all, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday)\n',
+        VALID_DAYS,
+        'Invalid input. Please enter one of: all, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, or Sunday.'
+    )
 
     print('-'*40)
     return city, month, day
@@ -72,11 +93,9 @@ def load_data(city, month, day):
     # Filter by month if applicable
     if month != 'all':
         # Use the index of the months list to get the corresponding int
-        months = ['january', 'february', 'march', 'april', 'may', 'june']
-        month = months.index(month) + 1
-    
+        month_num = VALID_MONTHS.index(month)  # index 0 is 'all', so January is at index 1
         # Filter by month to create the new dataframe
-        df = df[df['month'] == month]
+        df = df[df['month'] == month_num]
 
     # Filter by day of week if applicable
     if day != 'all':
@@ -94,8 +113,7 @@ def time_stats(df):
 
     # Display the most common month
     common_month = df['month'].mode()[0]
-    months = ['January', 'February', 'March', 'April', 'May', 'June']
-    print('Most Common Month:', months[common_month - 1])
+    print('Most Common Month:', MONTH_NAMES[common_month - 1])
 
     # Display the most common day of week
     common_day = df['day_of_week'].mode()[0]
