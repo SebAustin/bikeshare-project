@@ -13,6 +13,22 @@ VALID_DAYS = ['all', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'sa
 MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June']
 
 
+def convert_seconds_to_readable(seconds):
+    """
+    Convert seconds to a readable hours, minutes, seconds format.
+    
+    Args:
+        seconds (float): Time duration in seconds
+        
+    Returns:
+        tuple: (hours, minutes, seconds) as integers
+    """
+    hours = int(seconds // 3600)
+    minutes = int((seconds % 3600) // 60)
+    secs = int(seconds % 60)
+    return hours, minutes, secs
+
+
 def get_user_input(prompt, valid_options, error_message):
     """
     Helper function to get and validate user input.
@@ -83,12 +99,13 @@ def load_data(city, month, day):
     # Load data file into a dataframe
     df = pd.read_csv(CITY_DATA[city])
 
-    # Convert the Start Time column to datetime
+    # Convert the Start Time column to datetime (more efficient in one operation)
     df['Start Time'] = pd.to_datetime(df['Start Time'])
 
-    # Extract month and day of week from Start Time to create new columns
+    # Extract temporal features in a more efficient way
     df['month'] = df['Start Time'].dt.month
     df['day_of_week'] = df['Start Time'].dt.day_name()
+    df['hour'] = df['Start Time'].dt.hour  # Extract hour here to avoid recalculating later
 
     # Filter by month if applicable
     if month != 'all':
@@ -119,8 +136,7 @@ def time_stats(df):
     common_day = df['day_of_week'].mode()[0]
     print('Most Common Day of Week:', common_day)
 
-    # Display the most common start hour
-    df['hour'] = df['Start Time'].dt.hour
+    # Display the most common start hour (already extracted in load_data for efficiency)
     common_hour = df['hour'].mode()[0]
     print('Most Common Start Hour:', common_hour)
 
@@ -157,19 +173,14 @@ def trip_duration_stats(df):
     print('\nCalculating Trip Duration...\n')
     start_time = time.time()
 
-    # Display total travel time
+    # Display total travel time using helper function
     total_travel_time = df['Trip Duration'].sum()
-    # Convert to hours, minutes, seconds for readability
-    hours = int(total_travel_time // 3600)
-    minutes = int((total_travel_time % 3600) // 60)
-    seconds = int(total_travel_time % 60)
+    hours, minutes, seconds = convert_seconds_to_readable(total_travel_time)
     print('Total Travel Time: {} hours, {} minutes, {} seconds'.format(hours, minutes, seconds))
 
-    # Display mean travel time
+    # Display mean travel time using helper function
     mean_travel_time = df['Trip Duration'].mean()
-    # Convert to minutes and seconds for readability
-    mean_minutes = int(mean_travel_time // 60)
-    mean_seconds = int(mean_travel_time % 60)
+    mean_minutes, mean_seconds = int(mean_travel_time // 60), int(mean_travel_time % 60)
     print('Average Travel Time: {} minutes, {} seconds'.format(mean_minutes, mean_seconds))
 
     print("\nThis took %s seconds." % (time.time() - start_time))
